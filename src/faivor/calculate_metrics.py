@@ -454,7 +454,7 @@ class MetricsCalculator:
             if y_proba.ndim == 1:
                 y_proba = np.column_stack([1 - y_proba, y_proba])
             y_true_a=np.array(y_true, dtype=int)
-            reliability_diagram=pic_reliability_diagram(y_proba, y_true_a)
+            reliability_diagram=pic_reliability_diagram(y_true_a, y_proba)
             calibration_curve_data = convert_to_json_serializable(reliability_diagram)
 
         except Exception as e:
@@ -464,11 +464,8 @@ class MetricsCalculator:
 
         # violin_data = {y_true, y_prob}
         try:
-            y_proba=np.asarray(y_prob, dtype=float)
-            if y_proba.ndim == 1:
-                y_proba = np.column_stack([1 - y_proba, y_proba])
             y_true_a=np.array(y_true, dtype=int)
-            violin_plot=pic_violin_plot(y_true_a, y_proba)
+            violin_plot=pic_violin_plot(y_true_a, y_prob)
             violon_plot_data = convert_to_json_serializable(violin_plot)
 
         except Exception as e:

@@ -3,6 +3,7 @@ import numpy as np
 from scipy.special import xlogy, xlog1py
 import io, base64
 import seaborn as sns
+import matplotlib.pyplot as plt
 
 
 def error_rate(y_true, y_pred):
@@ -158,11 +159,23 @@ def nagelkerke_r_squared(y_true, y_pred) -> float:
     return float(cox_snell / max_cox_snell)
 
 def pic_violin_plot(y_true, y_pred):
+    """Violin plot of predicted probabilities per outcome class, as a base64 PNG."""
+    y_true = np.asarray(y_true)
+    y_pred = np.asarray(y_pred, dtype=float)
 
-    fig=sns.violinplot(x=y_true, y=y_pred, fill=False)
+    if y_pred.ndim == 2:
+        # use the positive-class probability
+        y_pred = y_pred[:, 1]
 
-    buf = io.BytesIO()
-    fig.savefig(buf, format="png", dpi=300, bbox_inches="tight")
-    b64 = base64.b64encode(buf.getvalue()).decode("utf-8")
+    fig, ax = plt.subplots()
+    try:
+        sns.violinplot(x=y_true, y=y_pred, fill=False, ax=ax)
+        ax.set_xlabel("Observed outcome")
+        ax.set_ylabel("Predicted probability")
 
-    return b64
+        buf = io.BytesIO()
+        fig.savefig(buf, format="png", dpi=300, bbox_inches="tight")
+    finally:
+        plt.close(fig)
+
+    return base64.b64encode(buf.getvalue()).decode("utf-8")
