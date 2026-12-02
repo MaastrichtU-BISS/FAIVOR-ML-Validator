@@ -455,9 +455,7 @@ class MetricsCalculator:
                 y_proba = np.column_stack([1 - y_proba, y_proba])
             y_true_a=np.array(y_true, dtype=int)
             reliability_diagram=pic_reliability_diagram(y_proba, y_true_a)
-            calibration_curve_data = {
-                convert_to_json_serializable(reliability_diagram),
-            }
+            calibration_curve_data = convert_to_json_serializable(reliability_diagram)
 
         except Exception as e:
             calibration_curve_data = {"error": f"Could not compute calibration curve: {str(e)}"}
@@ -471,9 +469,7 @@ class MetricsCalculator:
                 y_proba = np.column_stack([1 - y_proba, y_proba])
             y_true_a=np.array(y_true, dtype=int)
             violin_plot=pic_violin_plot(y_true_a, y_proba)
-            violon_plot_data = {
-                convert_to_json_serializable(violin_plot),
-            }
+            violon_plot_data = convert_to_json_serializable(violin_plot)
 
         except Exception as e:
             violon_plot_data = {"error": f"Could not compute violin plot: {str(e)}"}
