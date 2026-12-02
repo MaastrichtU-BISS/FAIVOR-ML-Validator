@@ -34,6 +34,7 @@ torch = [
   { version = "2.6.0", source = "PyPI", markers = "sys_platform == 'darwin'" },
 ]
 calzone-tool = { git = "https://github.com/DIDSR/calzone.git", branch = "main" }
+seaborn = "^0.13.2"
 
 
 [tool.poetry.group.dev.dependencies]

@@ -5,7 +5,6 @@ import logging
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
 from sklearn.metrics import roc_curve, roc_auc_score, precision_recall_curve, average_precision_score, confusion_matrix
-from calzone.utils import reliability_diagram
 
 from faivor.model_metadata import ModelMetadata
 from faivor.parse_data import detect_delimiter, detect_decimal
@@ -13,7 +12,9 @@ from faivor.metrics.regression import metrics as regression_metrics
 from faivor.metrics.classification import metrics as classification_metrics
 from faivor.metrics.confidence import bootstrap_ci
 from faivor.utils import convert_to_json_serializable, safe_divide
-from faivor.metrics.confidence import bootstrap_ci
+from faivor.metrics.classification.calibration_metrics import pic_reliability_diagram
+from faivor.metrics.classification.performance import pic_violin_plot
+
 
 logger = logging.getLogger(__name__)
 
@@ -449,21 +450,33 @@ class MetricsCalculator:
 
         # prepare data for calibration curve
         try:
-            reliability, confidence, bin_edge, bin_count = reliability_diagram(
-                y_true=y_true,
-                y_proba=y_prob,
-                num_bins=15,
-                class_to_plot=None,
-                save_path=None,
-            )
+            y_proba=np.asarray(y_prob, dtype=float)
+            if y_proba.ndim == 1:
+                y_proba = np.column_stack([1 - y_proba, y_proba])
+            y_true_a=np.array(y_true, dtype=int)
+            reliability_diagram=pic_reliability_diagram(y_proba, y_true_a)
             calibration_curve_data = {
-                "reliabilities": convert_to_json_serializable(reliability),
-                "confidence": convert_to_json_serializable(confidence),
-                "bin_count": convert_to_json_serializable(bin_count)
+                convert_to_json_serializable(reliability_diagram),
             }
 
         except Exception as e:
             calibration_curve_data = {"error": f"Could not compute calibration curve: {str(e)}"}
+
+        # prepare data for violin plots: violin plots for outcome 0 and 1
+
+        # violin_data = {y_true, y_prob}
+        try:
+            y_proba=np.asarray(y_prob, dtype=float)
+            if y_proba.ndim == 1:
+                y_proba = np.column_stack([1 - y_proba, y_proba])
+            y_true_a=np.array(y_true, dtype=int)
+            violin_plot=pic_violin_plot(y_true_a, y_proba)
+            violon_plot_data = {
+                convert_to_json_serializable(violin_plot),
+            }
+
+        except Exception as e:
+            violon_plot_data = {"error": f"Could not compute violin plot: {str(e)}"}
 
         # calculate metrics for different thresholds, we'll go with the extreme case of 101 thresholds from 0.00 to 1.00
 
@@ -506,6 +519,7 @@ class MetricsCalculator:
             "pr_curve": pr_curve_data,
             "threshold_metrics": threshold_metrics,
             "calibration_curve": calibration_curve_data,
+            "violin_data": violon_plot_data
         }
         
         return results        

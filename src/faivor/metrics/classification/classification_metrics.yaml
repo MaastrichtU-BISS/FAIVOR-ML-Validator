@@ -42,6 +42,11 @@ overall_performance:
     description: Compute the Brier score loss.
     func: sklearn.metrics.brier_score_loss
     is_torch: false
+  - function_name: brier_skill_score
+    regular_name: Brier Skill Score
+    description: Compute the Scaled Brier / Brier Skill Score / Index of Prediction Accuracy.
+    func: sklearn.metrics.d2_brier_score
+    is_torch: false
   - function_name: log_loss
     regular_name: Log Loss
     description: Log loss, aka logistic regression loss or cross-entropy loss.
@@ -57,6 +62,26 @@ overall_performance:
     description: The mean of the absolute errors between true and predicted values.
     func: sklearn.metrics.mean_absolute_error
     is_torch: false
+  - function_name: loglikelihood
+    regular_name: Loglikelihood
+    description: The loglikelihood is a central quantity that is often used to optimize the fit of models such as logistic regression.
+    func: faivor.metrics.classification.performance.log_likelihood
+    is_torch: false
+  - function_name: mcfadden_r_squared
+    regular_name: mcfadden_r_squared
+    description: mcfadden_r_squared
+    func: faivor.metrics.classification.performance.mcfadden_r_squared
+    is_torch: false
+  - function_name: cox_snell_r_squared
+    regular_name: cox_snell_r_squared
+    description: cox_snell_r_squared
+    func: faivor.metrics.classification.performance.cox_snell_r_squared
+    is_torch: false
+  - function_name: nagelkerke_r_squared
+    regular_name: nagelkerke_r_squared
+    description: nagelkerke_r_squared
+    func: faivor.metrics.classification.performance.nagelkerke_r_squared
+    is_torch: false
 
 classification_t:
   - function_name: accuracy_score
@@ -69,21 +94,21 @@ classification_t:
     description: Balanced accuracy classification score.
     func: sklearn.metrics.balanced_accuracy_score
     is_torch: false
-  - function_name: top_k_accuracy_score
-    regular_name: Top K Accuracy Score
-    description: Top-k accuracy classification score.
-    func: sklearn.metrics.top_k_accuracy_score
-    is_torch: false
+#  - function_name: top_k_accuracy_score
+#    regular_name: Top K Accuracy Score
+#    description: Top-k accuracy classification score.
+#    func: sklearn.metrics.top_k_accuracy_score
+#    is_torch: false
   - function_name: f1_score
     regular_name: F1 Score
     description: F1 score, harmonic mean of precision and recall.
     func: sklearn.metrics.f1_score
     is_torch: false
-  - function_name: precision_score
-    regular_name: Precision Score
-    description: Precision classification score.
-    func: sklearn.metrics.precision_score
-    is_torch: false
+#  - function_name: precision_score
+#    regular_name: Precision Score
+#    description: Precision classification score.
+#    func: sklearn.metrics.precision_score
+#    is_torch: false
   - function_name: recall_score
     regular_name: Recall Score
     description: Recall classification score.
